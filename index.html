@@ -200,7 +200,9 @@ const BACK='<svg viewBox="0 0 100 140" preserveAspectRatio="none"><path fill="#4
 
 /* ---------- Sound ---------- */
 let AC,sound=store.get('sound')!==false;
-function snd(k,n=0){if(!sound)return;try{AC??=new AudioContext();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
+// Browsers keep audio paused until the first tap; without this check those notes would pile up and play at once.
+let touched=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{touched=true},true);
+function snd(k,n=0){if(!sound||!touched)return;try{AC??=new AudioContext();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
 const tone=(f1,f2,d,w='triangle',v=.12,at=0)=>{const o=AC.createOscillator(),h=AC.createGain();o.type=w;o.frequency.setValueAtTime(f1,t+at);o.frequency.exponentialRampToValueAtTime(f2,t+at+d);h.gain.setValueAtTime(v,t+at);h.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(h).connect(g);o.start(t+at);o.stop(t+at+d)};
 const noise=(d,f,v=.15)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),h=AC.createGain();q.type='bandpass';q.frequency.value=f;h.gain.value=v;s.buffer=b;s.connect(q).connect(h).connect(g);s.start()};
 // Cards sound like runes: one note each, rising when dealt and falling when a room is avoided.
@@ -334,7 +336,16 @@ else if(sel>=0&&!busy&&k=='b'&&type(S.room[sel])=='m')play('bare')});
 const ro=new ResizeObserver(()=>{if(S&&!busy)layout(true)});for(const e of[board,$('avoid'),$('msg'),$('cap')])ro.observe(e);
 window.claude?.hot?.snapshot?.(()=>S);
 const old=store.get('game');
-if(old&&Array.isArray(old.deck)&&old.start?.length==44){S=old;layout(true);run(advance)}else begin(shuffle());
+// Opening the page always starts with the room being dealt, also when a saved game is resumed.
+async function open(){
+if(S.over){layout(true);return advance()}
+const room=S.room;S.room=[null,null,null,null];S.deck.unshift(...room.filter(Boolean));layout(true);
+if(document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));
+await Promise.race([document.fonts?.ready,wait(1200)]);await wait(500);layout(true);await wait(50);
+let n=0;for(const[i,id]of room.entries())if(id){S.room[i]=S.deck.shift();snd('deal',n++);layout();await wait(140)}
+await wait(300);await advance()}
+if(old&&Array.isArray(old.deck)&&old.start?.length==44)S=old;else{S=fresh(shuffle());save()}
+run(open);
 }
 </script>
 </body>
