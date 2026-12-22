@@ -244,7 +244,7 @@ d.querySelectorAll('i').forEach(e=>e.remove());
 $('n').insertAdjacentHTML('beforebegin',Array.from({length:n},(_,i)=>{const[a,b]=lift(i);return`<i class="${i==n-1?'bk':'edge'}" style="translate:${a}px ${b}px">${i==n-1?BACK:''}</i>`}).join(''))}
 const top1=()=>{const q=rect($('deck')),[x,y]=lift(Math.max(0,S.deck.length-1));return{...q,x:q.x+x,y:q.y+y}};
 function info(){
-const h=Math.max(0,S.life);$('hp').textContent=h;$('life').setAttribute('aria-label',`Health: ${h} of 20`);$('lvl').style.transform=`translateY(${(1-h/20)*92}px)`;
+const h=Math.max(0,S.life);$('hp').textContent=h;$('life').setAttribute('aria-label',`Health: ${h} of 20`);$('lvl').style.transform=`translateY(${h>=20?-14:(1-h/20)*92}px)`;
 pile();
 $('avoid').disabled=!canAvoid();
 $('cap').textContent=!S.arm?'No weapon: you fight with bare hands.':!S.kills.length?`${name(S.arm)} (${val(S.arm)}): unused, works on any monster.`:limit()<=2?`${name(S.arm)} (${val(S.arm)}): too worn to use on any monster.`:`${name(S.arm)} (${val(S.arm)}): only works on monsters below ${limit()}.`;
