@@ -37,7 +37,7 @@ h1{font-size:clamp(34px,5vw,56px);margin-right:auto;color:var(--gold);text-shado
 .slot{width:var(--cw);aspect-ratio:5/7;background:#0c101388;border:2px solid #0c1013;border-radius:7px}
 #pile{display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content}
 #deck{border:0;position:relative}
-#deck i{position:absolute;inset:0;border-radius:7px}
+#deck i{position:absolute;inset:0;border-radius:7px}#deck .edge{background:#e6d5ac}#deck .edge:nth-child(even){background:#7b6440}#deck .edge:first-child{box-shadow:0 0 0 1.500px var(--ink),0 6px 12px #000b}#deck .bk{box-shadow:none}#n[hidden]{display:none}
 #n{position:absolute;inset:auto 0 9%;margin:auto;width:max-content;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:1px 9px;font-weight:700;z-index:2}
 @media(min-width:641px) and (min-height:481px){.picking #avoid{visibility:visible!important}}
 #msg{grid-column:1/-1;text-align:center;margin:34px 0 0;min-height:1.4em;font-size:19px;font-weight:600;text-wrap:balance;color:var(--paper);text-shadow:0 1px 3px #000}
@@ -46,7 +46,7 @@ h1{font-size:clamp(34px,5vw,56px);margin-right:auto;color:var(--gold);text-shado
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg><header id="top"><div class="in"><h1>Scoundrel</h1>
 <button id="snd" aria-label="Sound" aria-pressed="true"></button><button id="help">Rules</button><button id="new">New game</button></div></header>
 <section id="dun" aria-label="Dungeon"><svg class="torch" viewBox="0 0 64 150" aria-hidden="true"><path fill="#1c1410" d="M10 84h44l-6 14H16zM18 98h28l-5 10H23z"/><path fill="#7a4a26" stroke="#1c1410" stroke-width="3" d="M26 100h12l-3 44h-6z"/><path fill="#8a6a3a" stroke="#1c1410" stroke-width="3" d="M12 80h40l-5 14H17z"/><path class="fl" fill="#d8481c" d="M32 4c4 18 24 28 22 52-1 16-10 26-22 26S11 72 10 56c0-14 8-18 10-30 6 4 6 8 6 12 6-10 8-20 6-34z"/><path class="fl fl2" fill="#f7a82f" d="M33 30c2 12 13 16 12 31-1 12-6 19-13 19s-13-7-13-18c0-8 5-11 6-18 4 3 4 5 4 8 4-7 5-13 4-22z"/><path fill="#ffe9a0" d="M32 54c1 7 7 9 6 17-1 6-3 9-6 9s-6-4-6-9c0-6 5-9 6-17z"/></svg><svg class="torch" viewBox="0 0 64 150" aria-hidden="true"><path fill="#1c1410" d="M10 84h44l-6 14H16zM18 98h28l-5 10H23z"/><path fill="#7a4a26" stroke="#1c1410" stroke-width="3" d="M26 100h12l-3 44h-6z"/><path fill="#8a6a3a" stroke="#1c1410" stroke-width="3" d="M12 80h40l-5 14H17z"/><path class="fl" fill="#d8481c" d="M32 4c4 18 24 28 22 52-1 16-10 26-22 26S11 72 10 56c0-14 8-18 10-30 6 4 6 8 6 12 6-10 8-20 6-34z"/><path class="fl fl2" fill="#f7a82f" d="M33 30c2 12 13 16 12 31-1 12-6 19-13 19s-13-7-13-18c0-8 5-11 6-18 4 3 4 5 4 8 4-7 5-13 4-22z"/><path fill="#ffe9a0" d="M32 54c1 7 7 9 6 17-1 6-3 9-6 9s-6-4-6-9c0-6 5-9 6-17z"/></svg><div class="in">
-<div id="pile"><div class="slot" id="deck"><span id="n"></span></div><button id="avoid">Avoid room</button></div>
+<div id="pile"><div class="slot" id="deck" role="img"><span id="n"></span></div><button id="avoid">Avoid room</button></div>
 <div id="room"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 <p id="msg" aria-live="polite"></p></div></section>
 <style>
@@ -223,7 +223,7 @@ const o=[['bare','Bare hands','−'+v]];if(canArm(id)){const d=Math.max(0,v-val(
 function rect(el){const a=el.getBoundingClientRect(),b=board.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
 function put(el,r,z,rot=0){const k=r.w/slots[0].offsetWidth;el.style.transform=`translate(${r.x}px,${r.y}px) scale(${k}) rotate(${rot}deg)`;el.style.zIndex=z}
 function card(id){let e=els.get(id);if(e)return e;e=document.createElement('button');e.className='card down still';e.tabIndex=-1;e.innerHTML=`<span class="act"><span class="flip"><span class="fr">${face(id)}${type(id)=='m'?`<span class="badge"><svg viewBox="0 0 100 100"><g transform="rotate(40 50 50)"><path d="M50 0l9 14v48H41V14zM22 62h56v11H22zM45 73h10v25H45z"/></g></svg></span>`:''}</span><span class="bk">${BACK}</span></span></span>`;
-e.onclick=()=>{const i=S.room.indexOf(id);if(i>=0)pick(i)};put(e,rect($('deck')),50);board.append(e);els.set(id,e);e.offsetWidth;e.classList.remove('still');return e}
+e.onclick=()=>{const i=S.room.indexOf(id);if(i>=0)pick(i)};put(e,top1(),50);board.append(e);els.set(id,e);e.offsetWidth;e.classList.remove('still');return e}
 function layout(still){
 const seen=new Set(),go=(id,r,z,rot)=>{const e=card(id);seen.add(id);e.classList.toggle('still',!!still);e.classList.remove('down');put(e,r,z,rot);return e};
 S.disc.slice(-4).forEach((id,i)=>go(id,rect($('disc')),10+i,(val(id)%5-2)*1.500));
@@ -236,10 +236,16 @@ for(const[id,e]of els){if(!S.room.includes(id)){e.classList.remove('live','sel',
 if(!seen.has(id)){els.delete(id);if(still)e.remove();else setTimeout(()=>e.remove(),500)}}
 if(still)requestAnimationFrame(()=>els.forEach(e=>e.classList.remove('still')));
 info()}
+/* One layer per card, so the pile gets thinner as the dungeon empties. The count shows for the last 10. */
+const lift=i=>{const s=i*Math.max(.32,$('deck').offsetWidth*.0032);return[-s*.35,-s]};
+function pile(){const n=S.deck.length,d=$('deck'),[x,y]=lift(n-1);
+$('n').textContent=n;$('n').hidden=!n||n>10;$('n').style.translate=`${x}px ${y}px`;d.setAttribute('aria-label',n>10?'Dungeon pile, more than 10 cards left':`Dungeon pile, ${n} left`);
+d.querySelectorAll('i').forEach(e=>e.remove());
+$('n').insertAdjacentHTML('beforebegin',Array.from({length:n},(_,i)=>{const[a,b]=lift(i);return`<i class="${i==n-1?'bk':'edge'}" style="translate:${a}px ${b}px">${i==n-1?BACK:''}</i>`}).join(''))}
+const top1=()=>{const q=rect($('deck')),[x,y]=lift(Math.max(0,S.deck.length-1));return{...q,x:q.x+x,y:q.y+y}};
 function info(){
 const h=Math.max(0,S.life);$('hp').textContent=h;$('life').setAttribute('aria-label',`Health: ${h} of 20`);$('lvl').style.transform=`translateY(${(1-h/20)*92}px)`;
-const n=S.deck.length;$('n').textContent=n;$('n').title='Cards left in the dungeon';
-$('deck').querySelectorAll('i').forEach(e=>e.remove());for(let i=0;i<Math.min(3,Math.ceil(n/12));i++){const e=document.createElement('i');e.className='bk';e.style.translate=`${i*-3}px ${i*-3}px`;e.innerHTML=BACK;$('deck').prepend(e)}
+pile();
 $('avoid').disabled=!canAvoid();
 $('cap').textContent=!S.arm?'No weapon: you fight with bare hands.':!S.kills.length?`${name(S.arm)} (${val(S.arm)}): unused, works on any monster.`:limit()<=2?`${name(S.arm)} (${val(S.arm)}): too worn to use on any monster.`:`${name(S.arm)} (${val(S.arm)}): only works on monsters below ${limit()}.`;
 if(sel<0&&!S.over){const left=Math.min(S.room.filter(Boolean).length,3-S.done);
@@ -265,7 +271,7 @@ function hurt(d){pop(d?'−'+d:'0',d?'#b3201f':'#1c1410');if(!d)return;anim($('l
 /* ---------- Moves ---------- */
 function pick(i){if(busy||S.over||!S.room[i])return;if(sel==i)return play(options(S.room[i])[0][0]);sel=i;layout()}
 function unpick(){if(sel>=0&&!busy){sel=-1;layout()}}
-async function run(f){if(busy)return;busy=true;$('acts').hidden=true;board.classList.remove('picking');try{await f()}finally{busy=false;info()}}
+async function run(f){if(busy)return;busy=true;$('acts').hidden=true;board.classList.remove('picking');try{await f()}finally{busy=false;layout()}}
 const play=k=>run(async()=>{
 const i=sel,id=S.room[i],v=val(id),e=els.get(id),act=e.querySelector('.act');sel=-1;if(!id)return;e.classList.remove('sel');
 S.room[i]=null;S.done++;S.last=id;
@@ -293,7 +299,7 @@ if(S.life<=0){S.over='lose';S.score=S.life-S.deck.filter(c=>type(c)=='m').reduce
 if(!S.deck.length&&!S.room.some(Boolean)){S.over='win';S.score=S.life+(S.life==20&&type(S.last)=='p'?val(S.last):0);return finish(true)}
 if(S.deck.length&&(S.done>=3||!S.room.some(Boolean)||(S.done==0&&S.room.some(c=>!c)))){if(S.done>=3)S.avoided=false;S.done=0;S.potion=false;await deal()}}
 const avoid=()=>{if(!canAvoid()||busy)return;run(async()=>{sel=-1;const ids=S.room;S.room=[null,null,null,null];S.deck.push(...ids);S.avoided=true;save();say('Room avoided. Its cards go to the bottom of the dungeon.');
-const r=rect($('deck'));for(const id of ids){const e=els.get(id);e.classList.remove('live','sel');e.classList.add('down');put(e,r,60);snd('deal');await wait(80)}
+const r=top1();for(const id of ids){const e=els.get(id);e.classList.remove('live','sel');e.classList.add('down');put(e,r,60);snd('deal');await wait(80)}
 await wait(420);for(const id of ids){els.get(id)?.remove();els.delete(id)}info();await deal()})};
 async function finish(first){const win=S.over=='win';
 if(first){const s=store.get('stats')||{n:0,w:0,best:null};s.n++;if(win)s.w++;s.best=s.best===null?S.score:Math.max(s.best,S.score);store.set('stats',s);save();snd(win?'win':'lose');say(win?'You made it out of the dungeon.':'You died in the dungeon.');
@@ -319,7 +325,7 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrl
 if('1234'.includes(k)&&k){if(sel!=k-1)pick(k-1)}else if(k=='a')avoid();else if(k=='escape')unpick();
 else if(sel>=0&&!busy&&k=='enter'&&!e.target.closest?.('#acts,#top,#pile')){e.preventDefault();play(options(S.room[sel])[0][0])}
 else if(sel>=0&&!busy&&k=='b'&&type(S.room[sel])=='m')play('bare')});
-const ro=new ResizeObserver(()=>{if(S&&!busy)layout(true)});ro.observe(board);
+const ro=new ResizeObserver(()=>{if(S&&!busy)layout(true)});for(const e of[board,$('avoid'),$('msg'),$('cap')])ro.observe(e);
 window.claude?.hot?.snapshot?.(()=>S);
 const old=store.get('game');
 if(old&&Array.isArray(old.deck)&&old.start?.length==44){S=old;layout(true);run(advance)}else begin(shuffle());
