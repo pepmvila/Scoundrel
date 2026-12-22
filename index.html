@@ -200,10 +200,12 @@ const BACK='<svg viewBox="0 0 100 140" preserveAspectRatio="none"><path fill="#4
 
 /* ---------- Sound ---------- */
 let AC,sound=store.get('sound')!==false;
-function snd(k){if(!sound)return;try{AC??=new AudioContext();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
+function snd(k,n=0){if(!sound)return;try{AC??=new AudioContext();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
 const tone=(f1,f2,d,w='triangle',v=.12,at=0)=>{const o=AC.createOscillator(),h=AC.createGain();o.type=w;o.frequency.setValueAtTime(f1,t+at);o.frequency.exponentialRampToValueAtTime(f2,t+at+d);h.gain.setValueAtTime(v,t+at);h.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(h).connect(g);o.start(t+at);o.stop(t+at+d)};
 const noise=(d,f,v=.15)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),h=AC.createGain();q.type='bandpass';q.frequency.value=f;h.gain.value=v;s.buffer=b;s.connect(q).connect(h).connect(g);s.start()};
-({deal:()=>noise(.09,2400,.25),slash:()=>{noise(.18,4200,.35);tone(1500,500,.16,'sawtooth',.04)},punch:()=>{noise(.12,300,.6);tone(150,50,.18,'sine',.35)},drink:()=>[0,.09,.18].forEach((a,i)=>tone(380+i*130,560+i*130,.14,'sine',.14,a)),arm:()=>{tone(900,1300,.25,'triangle',.1);tone(1350,1900,.3,'triangle',.06,.06)},lose:()=>[220,185,147,110].forEach((f,i)=>tone(f,f*.97,.35,'triangle',.16,i*.2)),win:()=>[392,494,587,784].forEach((f,i)=>tone(f,f*1.001,.35,'triangle',.14,i*.13))})[k]()}catch{}}
+// Cards sound like runes: one note each, rising when dealt and falling when a room is avoided.
+const rune=(f,d,v)=>{const o=AC.createOscillator(),h=AC.createGain();o.frequency.value=f;h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(v,t+.004);h.gain.exponentialRampToValueAtTime(.0008,t+.004+d);o.connect(h).connect(g);o.start(t);o.stop(t+d+.03)};
+({deal:()=>{const f=[392,440,523.25,587.33][n%4];rune(f,.38,.12);rune(f*3,.16,.028)},slash:()=>{noise(.18,4200,.35);tone(1500,500,.16,'sawtooth',.04)},punch:()=>{noise(.12,300,.6);tone(150,50,.18,'sine',.35)},drink:()=>[0,.09,.18].forEach((a,i)=>tone(380+i*130,560+i*130,.14,'sine',.14,a)),arm:()=>{tone(900,1300,.25,'triangle',.1);tone(1350,1900,.3,'triangle',.06,.06)},lose:()=>[220,185,147,110].forEach((f,i)=>tone(f,f*.97,.35,'triangle',.16,i*.2)),win:()=>[392,494,587,784].forEach((f,i)=>tone(f,f*1.001,.35,'triangle',.14,i*.13))})[k]()}catch{}}
 
 /* ---------- Rules ---------- */
 let S,busy=false,sel=-1; const els=new Map();
@@ -291,7 +293,7 @@ else{anim(act,[{transform:'none'},{transform:'translateY(-8%) scale(1.080)',offs
 const p=fx(id,'<path d="M50 22l9 26 25-14-13 25 27 10-27 10 13 25-25-13-9 27-9-27-25 13 13-25L2 69l27-10-13-25 25 14z" fill="#b3201f" stroke="#eddfbd" stroke-width="3"/>');p.style.transformOrigin='50% 50%';anim(p,[{transform:'scale(.2)'},{transform:'scale(1.150)',offset:.4},{transform:'scale(1)',opacity:1,offset:.7},{opacity:0}],400);hurt(d);info();await wait(330)}
 layout();await wait(400)}
 await advance()});
-async function deal(){for(let i=0;i<4;i++)if(!S.room[i]&&S.deck.length){S.room[i]=S.deck.shift();snd('deal');layout();await wait(140)}
+async function deal(){let n=0;for(let i=0;i<4;i++)if(!S.room[i]&&S.deck.length){S.room[i]=S.deck.shift();snd('deal',n++);layout();await wait(140)}
 save();await wait(300)}
 async function advance(){
 if(S.over)return finish();
@@ -300,10 +302,10 @@ if(!S.deck.length&&!S.room.some(Boolean)){S.over='win';S.score=S.life+(S.life==2
 if(S.deck.length&&(S.done>=3||!S.room.some(Boolean)||(S.done==0&&S.room.some(c=>!c)))){if(S.done>=3)S.avoided=false;S.done=0;S.potion=false;await deal()}}
 const avoid=()=>{if(!canAvoid()||busy)return;run(async()=>{sel=-1;const ids=S.room;S.room=[null,null,null,null];S.deck.push(...ids);S.avoided=true;save();say('Room avoided. Its cards go to the bottom of the dungeon.');
 // The pile lifts, the cards slide in underneath it (lower z-index, base of the pile), and it settles on top of them.
-for(const id of ids){const e=els.get(id);e.classList.remove('live','sel','hit');e.classList.add('down')}snd('deal');await wait(400);
+for(const id of ids){const e=els.get(id);e.classList.remove('live','sel','hit');e.classList.add('down')}await wait(400);
 const r=rect($('deck')),up=`translateY(${-r.h*.13}px)`;
 $('deck').querySelectorAll('i,#n').forEach(e=>anim(e,[{transform:'none'},{transform:up,offset:.2},{transform:up,offset:.84},{transform:'none'}],{duration:1250,easing:'ease-in-out'}));
-await wait(200);for(const[i,id]of ids.entries()){put(els.get(id),r,54-i);snd('deal');await wait(110)}
+await wait(200);for(const[i,id]of ids.entries()){put(els.get(id),r,54-i);snd('deal',3-i);await wait(110)}
 await wait(620);for(const id of ids){els.get(id)?.remove();els.delete(id)}info();await deal()})};
 async function finish(first){const win=S.over=='win';
 if(first){const s=store.get('stats')||{n:0,w:0,best:null};s.n++;if(win)s.w++;s.best=s.best===null?S.score:Math.max(s.best,S.score);store.set('stats',s);save();snd(win?'win':'lose');say(win?'You made it out of the dungeon.':'You died in the dungeon.');
