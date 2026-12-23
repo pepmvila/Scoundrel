@@ -7,7 +7,7 @@ Per jugar, obre `index.html` en un navegador d'ordinador o de mòbil. Tot el joc
 ## Controls
 
 - Toca una carta i tria què en fas. Tocar-la un altre cop fa la primera opció.
-- Teclat: `1` a `4` trien carta, `Retorn` fa la primera opció, `B` lluita a mans, `A` evita la sala i `Esc` desfà la tria.
+- Teclat: `1` a `4` trien carta, `Retorn` fa la primera opció, `B` lluita a mans, `A` evita la sala, `M` mostra els punts de monstre que queden i `Esc` desfà la tria.
 
 La partida, la millor puntuació i l'opció de so es desen al navegador.
 
